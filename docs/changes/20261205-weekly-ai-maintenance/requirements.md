@@ -1,7 +1,7 @@
 # Weekly AI maintenance
 
 - Date: 2026-12-05
-- Status: draft
+- Status: agreed
 
 ## Why
 
@@ -83,6 +83,8 @@ Claude runs at a fixed, bounded rhythm instead of on every event. Once a week it
 
 ## Open questions
 
-- Day and time of the sweep (default: Monday 00:00 UTC = 09:00 JST).
-- Per-run cap on PRs (default: 5) and `--max-turns` (default: 40, total).
-- Renovate review: default is no review on open (example 3). Alternative: review Renovate majors only.
+None. The owner accepted the defaults on 2026-12-05:
+
+- Sweep: Monday 00:00 UTC (09:00 JST).
+- Per run: at most 5 PRs, `--max-turns` 40 in total.
+- Renovate: no review on open (example 3); stalled Renovate PRs are picked up by the sweep.

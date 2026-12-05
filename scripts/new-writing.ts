@@ -20,8 +20,8 @@ const { values } = parseArgs({
     id: { type: "string" },
     type: { type: "string" },
     index: { type: "boolean" },
-    "no-index": { type: "boolean" },
   },
+  allowNegative: true,
 });
 
 const now = new Date();
@@ -35,8 +35,12 @@ const rl = stdin.isTTY
   ? createInterface({ input: stdin, output: stdout })
   : null;
 
-const ask = async (question: string, fallback: string): Promise<string> => {
-  if (!rl) return fallback;
+const ask = async (
+  flag: string,
+  question: string,
+  fallback: string,
+): Promise<string> => {
+  if (!rl) fail(`Missing --${flag}: pass it when not running in a terminal.`);
   const answer = await rl.question(`${question} (${fallback}): `);
   return answer.trim() || fallback;
 };
@@ -47,25 +51,29 @@ function fail(message: string): never {
   process.exit(1);
 }
 
-const id = values.id ?? (await ask("id", defaults.id));
+const id = values.id ?? (await ask("id", "id", defaults.id));
 if (!isWritingId(id)) {
   fail(`Invalid id "${id}": use YYYYMMDD or YYYYMMDD-N.`);
 }
 
 const type =
   values.type ??
-  (await ask(`type [${writingContentTypes.join("/")}]`, defaults.type));
+  (await ask("type", `type [${writingContentTypes.join("/")}]`, defaults.type));
 if (!isWritingContentType(type)) {
   fail(`Invalid type "${type}": use one of ${writingContentTypes.join(", ")}.`);
 }
 
-const index =
-  values.index ??
-  (values["no-index"]
-    ? false
-    : (await ask("show in search results? [y/n]", defaults.index ? "y" : "n"))
-        .toLowerCase()
-        .startsWith("y"));
+const confirmIndex = async (): Promise<boolean> => {
+  if (!rl) return defaults.index;
+  const answer = await ask(
+    "index",
+    "show in search results? [y/n]",
+    defaults.index ? "y" : "n",
+  );
+  return answer.toLowerCase().startsWith("y");
+};
+
+const index = values.index ?? (await confirmIndex());
 
 rl?.close();
 

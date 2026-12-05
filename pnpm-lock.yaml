@@ -142,7 +142,7 @@ importers:
         version: 5.2.0(vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.15))
       axe-playwright:
         specifier: ^2.1.0
-        version: 2.2.2(playwright@1.65.2)
+        version: 2.2.2(playwright@1.64.1)
       concurrently:
         specifier: ^10.0.0
         version: 10.1.0
@@ -157,7 +157,7 @@ importers:
         version: 31.0.1
       playwright:
         specifier: ^1.55.0
-        version: 1.65.2
+        version: 1.64.1
       scaffdog:
         specifier: ^4.0.0
         version: 4.1.0(@types/node@24.19.4)
@@ -5135,13 +5135,18 @@ packages:
     resolution: {integrity: sha512-HRDzbaKjC+AOWVXxAU/x54COGeIv9eb+6CkDSQoNTt4XyWoIJvuPsXizxu/Fr23EiekbtZwmh1IcIG/l/a10GQ==}
     engines: {node: '>=8'}
 
+  playwright-core@1.64.1:
+    resolution: {integrity: sha512-BC4s8y6SEVA6Q1rSxZTto8hI1KUI3xXlHGZgvGqP4IqPdI/a6FX9H29IDNz7vKo9l21b6LfYosScPL6M3xxyDQ==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   playwright-core@1.65.2:
     resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.65.2:
-    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
+  playwright@1.64.1:
+    resolution: {integrity: sha512-HCrVhHr5QQuwYoswEUGTb7gGp522yflbv/ST8nF4sFWGuLjQCt17Q/EubpGGSNKYn1tsTCPZxqHhHCfVURu7UA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -7777,7 +7782,7 @@ snapshots:
       jest-serializer-html: 7.1.0
       jest-watch-typeahead: 3.0.1(jest@30.5.2(@types/node@24.19.4)(esbuild-register@3.6.0(esbuild@0.28.2))(ts-node@10.9.2(@swc/core@1.16.22(@swc/helpers@0.5.23))(@types/node@24.19.4)(typescript@7.0.2)))
       nyc: 15.1.0
-      playwright: 1.65.2
+      playwright: 1.64.1
       playwright-core: 1.65.2
       rimraf: 3.0.2
       storybook: 10.6.10(@types/react@19.3.3)(prettier@3.6.2)(react@19.3.1)
@@ -8664,14 +8669,14 @@ snapshots:
       axe-core: 4.14.1
       mustache: 4.2.0
 
-  axe-playwright@2.2.2(playwright@1.65.2):
+  axe-playwright@2.2.2(playwright@1.64.1):
     dependencies:
       '@types/junit-report-builder': 3.0.2
       axe-core: 4.14.1
       axe-html-reporter: 2.2.11(axe-core@4.14.1)
       junit-report-builder: 5.1.2
       picocolors: 1.1.1
-      playwright: 1.65.2
+      playwright: 1.64.1
 
   axios@1.22.0:
     dependencies:
@@ -11647,11 +11652,13 @@ snapshots:
     dependencies:
       find-up: 4.1.0
 
+  playwright-core@1.64.1: {}
+
   playwright-core@1.65.2: {}
 
-  playwright@1.65.2:
+  playwright@1.64.1:
     dependencies:
-      playwright-core: 1.65.2
+      playwright-core: 1.64.1
 
   plur@5.1.0:
     dependencies:

@@ -32,7 +32,7 @@
     "storybook:test:vrt:update": "bash ./scripts/update-vrt-baselines.sh",
     "storybook:test:vrt:update:host": "test-storybook --url http://127.0.0.1:6006 --excludeTags skip-vrt --updateSnapshot",
     "storybook:test:vrt:update:ci": "concurrently -k -s first \"pnpm storybook:serve\" \"wait-on http://127.0.0.1:6006 && pnpm storybook:test:vrt:update:host\"",
-    "generate": "scaffdog generate"
+    "new-writing": "tsx --tsconfig ./tsconfig.json ./scripts/new-writing.ts"
   },
   "dependencies": {
     "@fontsource/fira-code": "^5.3.0",
@@ -101,7 +101,6 @@
     "jest-image-snapshot": "^6.5.2",
     "jsdom": "^31.0.0",
     "playwright": "^1.55.0",
-    "scaffdog": "^4.0.0",
     "storybook": "^10.6.3",
     "tsx": "^4.20.5",
     "typescript": "^7.0.0",

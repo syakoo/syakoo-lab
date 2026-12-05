@@ -125,7 +125,6 @@
         "**/*.config.ts",
         "**/src/widgets/writing-detail/ui/writing-detail/mdx/geometry/geometry.tsx",
         "**/.storybook/*.ts",
-        "**/.scaffdog/*.mjs",
         "**/__mocks__/*.{ts,js}"
       ],
       "linter": {

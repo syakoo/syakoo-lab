@@ -14,6 +14,10 @@ import {
 } from "./new-writing/writing-template";
 
 const WRITINGS_DIR = resolve(import.meta.dirname, "../src/contents/writings");
+const WRITING_IMAGES_DIR = resolve(
+  import.meta.dirname,
+  "../public/img/writings",
+);
 
 const { values } = parseArgs({
   options: {
@@ -94,3 +98,7 @@ await writeFile(
   }),
 );
 console.log(`Created ${file}`);
+
+const imageDir = resolve(WRITING_IMAGES_DIR, id);
+await mkdir(imageDir, { recursive: true });
+console.log(`Created ${imageDir}`);

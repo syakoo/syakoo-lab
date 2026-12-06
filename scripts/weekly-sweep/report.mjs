@@ -85,7 +85,8 @@ export function toLabel(plan, outcomes) {
  * @returns {string}
  */
 export function renderReport(plan, outcomes, issues, runUrl) {
-  const line = (pr, text) => `- #${pr}: ${text}`;
+  // Reasons quote check names and Claude's text: keep them from mentioning anyone.
+  const line = (pr, text) => `- #${pr}: ${text.replaceAll("@", "@\u200b")}`;
   const byOutcome = (...kinds) =>
     outcomes
       .filter((o) => kinds.includes(o.outcome))

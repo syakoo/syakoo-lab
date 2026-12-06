@@ -104,6 +104,16 @@ describe("renderReport", () => {
     expect(body).not.toContain("Would fix");
   });
 
+  it("does not let a reason mention anyone", () => {
+    const out = renderReport(
+      { fix: [], human: [{ pr: 1, reason: "ask @someone" }], report: [] },
+      [],
+      [],
+      "u",
+    );
+    expect(out).not.toContain("@someone");
+  });
+
   it("says so when there is nothing", () => {
     expect(
       renderReport({ fix: [], human: [], report: [] }, [], [], "u"),

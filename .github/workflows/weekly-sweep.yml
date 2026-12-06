@@ -114,9 +114,13 @@ jobs:
         run: |
           [[ "$(git rev-parse HEAD)" == "$SHA" ]] || { echo "::error::PR head moved since plan"; exit 1; }
 
+      # Restore only: this job runs a Renovate PR's new dependencies in main's cache scope,
+      # so a store it saved would be restored by main's CI.
       - name: Setup Node.js and Pnpm
         if: matrix.kind != 'update'
         uses: ./.github/actions/setup-node-and-pnpm
+        with:
+          save-cache: "false"
 
       - name: Setup Safe Chain
         if: matrix.kind != 'update'

@@ -1,7 +1,7 @@
 # Weekly AI maintenance — design
 
 - Date: 2026-12-05
-- Status: draft
+- Status: agreed
 - Requirements: [requirements.md](./requirements.md)
 
 ## Approach
@@ -288,7 +288,7 @@ sequenceDiagram
 | No counters; markers and labels are the state | One entry per PR per weekly run caps the attempts. "Already judged" and "open review" stop repeats. The old state comment was the hardest part of `decide.mjs` | Port the state comment: complex, with no requirement behind it |
 | Review findings are read from the newest review whatever its sha, and tried once | The review no longer re-runs on push, so keying on the head sha would lose `must` findings after any push | Key on the head sha: `must` findings disappear, and the PR shows as ready |
 | `update` through Claude, with `main` checked out and no install | A `GITHUB_TOKEN` push does not trigger CI. Without PR code, the job that holds the token runs nothing from the PR | Deterministic `update-branch` leaves no checks. A PR checkout for `update` runs PR code for no reason |
-| Renovate: `BEHIND`/`DIRTY` → waiting; red CI → `ci` fix (**owner decision, see Review**) | Renovate rebases its own branches. Red Renovate PRs are the machine work the requirements name. Install scripts run only for the packages allowed by the pnpm build-script allowlist, and safe-chain plus `minimumReleaseAge: 2 days` apply | Report-only for Renovate: no dependency code runs in a job with the token, but red Renovate PRs wait for the owner's `handle-renovate-prs` |
+| Renovate: `BEHIND`/`DIRTY` → waiting; red CI → `ci` fix (owner chose option A on 2026-12-06) | Renovate rebases its own branches. Red Renovate PRs are the machine work the requirements name. Install scripts run only for the packages allowed by the pnpm build-script allowlist, and safe-chain plus `minimumReleaseAge: 2 days` apply | Report-only for Renovate: no dependency code runs in a job with the token, but red Renovate PRs wait for the owner's `handle-renovate-prs` |
 | Owner PR with conflicts → `needs-human` | Resolving conflicts needs the intent of the change | Claude resolves them: risky in 8 turns |
 | `semver-label` failing alone → `human` | Claude cannot add labels, so 8 turns would be wasted | Send it to Claude as `ci` |
 | `malformed` review → `human` | The same as the old gate: Claude cannot address findings it cannot read | Send it to `review` |
@@ -311,7 +311,7 @@ Ordering: slice 1 removes the only reader of `review-pr` markers until slice 4 a
 
 ## Open questions
 
-- Renovate PRs with red CI: is a `ci` fix allowed (the default), or are they report-only? See Review → trust boundary.
+None. Renovate PRs with red CI get a `ci` fix (owner, 2026-12-06).
 
 Things to confirm while implementing:
 
@@ -362,6 +362,6 @@ Does the owner need to review?
 | Public interface or contract with an external system | No | Internal automation only. Removing `@claude implement` and `workflow_call` was agreed in the requirements, and the `review-pr` marker is unchanged |
 | Database schema | No | There is no database |
 | Trust boundary | **Yes** | Red Renovate PRs now get a `ci` fix in a job that installs new dependency versions while holding `CLAUDE_CODE_OAUTH_TOKEN` and `id-token: write`. The old gate ignored Renovate. The automatic `needs-human` label reverses the old "Claude never labels" rule; that change was agreed in the requirements, and a deterministic job applies the label, not Claude |
-| Open question | **Yes** | Renovate `ci` fix vs. report-only (the same question) |
+| Open question | No | Renovate `ci` fix vs. report-only: settled by the owner (fix allowed) |
 
-Outcome: **Human** (trust boundary).
+Outcome: **Human** (trust boundary). The owner approved on 2026-12-06 and chose to allow `ci` fixes on Renovate PRs.

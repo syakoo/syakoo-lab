@@ -51,7 +51,16 @@ function comments(repo, n) {
 
 const MERGE_STATE_QUERY = `query($owner:String!,$name:String!,$n:Int!){repository(owner:$owner,name:$name){pullRequest(number:$n){mergeStateStatus}}}`;
 
+/** GitHub computes the merge state lazily: the first read after main moves is `UNKNOWN`. */
 function mergeState(repo, n) {
+  for (let attempt = 0; ; attempt++) {
+    const state = readMergeState(repo, n);
+    if (state !== "UNKNOWN" || attempt === 2) return state;
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000);
+  }
+}
+
+function readMergeState(repo, n) {
   const [owner, name] = repo.split("/");
   return JSON.parse(
     gh(

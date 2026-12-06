@@ -17,12 +17,12 @@ Runs automatically when a PR is opened (`claude-review.yml`) and again on `@clau
 
 1. Read the PR: `gh pr view <N> --json number,title,body,headRefName,headRefOid,baseRefName,url`
 2. Read the diff: `gh pr diff <N>`
-3. If the body links an issue (`Closes #XX` / `Refs #XX`), read it: `gh issue view <N>`
+3. Locally only: if the body links an issue (`Closes #XX` / `Refs #XX`), read it with `gh issue view <N>`. In CI it is not available (anyone can comment on an issue); the requirements and design in `docs/changes/` are the spec
 4. Walk **every aspect** below, one by one. Do not stop at the first finding.
 5. Post one PR comment with the output format. Pass the body inline, with no temp file:
    `gh pr comment <N> --body "$(cat <<'EOF' ... EOF)"`. Writing files is not allowed in CI, so a
    `cat > file` or `--body-file` attempt is denied and the review is lost.
-6. Confirm it posted: `gh pr view <N> --comments`. If a tool call was denied and the comment is missing, say so in your final output and stop. A green CI job does not mean the review was posted.
+6. Confirm it posted: `gh pr comment` prints the new comment's URL. If it printed none (for example a tool call was denied), say so in your final output and stop. A green CI job does not mean the review was posted.
 
 ## Conventions (priority)
 
@@ -68,8 +68,8 @@ Every finding carries exactly one label.
 ## Output format
 
 Post this as the PR comment. **Summary goes first.** The very first line of the comment is the marker
-`<!-- review-pr sha=<headRefOid> -->` (the `headRefOid` from step 1, in full). The maintainer gate
-(`scripts/maintainer/`) reads it to know which commit the review covers; do not quote it elsewhere.
+`<!-- review-pr sha=<headRefOid> -->` (the `headRefOid` from step 1, in full). The weekly sweep
+(`scripts/weekly-sweep/`) reads it to find open `must` findings; do not quote it elsewhere.
 
 ```markdown
 <!-- review-pr sha=<headRefOid> -->

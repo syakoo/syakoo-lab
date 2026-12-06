@@ -3,19 +3,11 @@ name: Version bump on merge
 # After a PR merges to main, bump package.json from its semver:* label and
 # publish a GitHub Release. Trigger is pull_request closed (not push), so the
 # Contents-API bump commit does not re-enter this workflow.
-# A merge made with GITHUB_TOKEN (the maintainer gate) fires no `closed` event,
-# so maintainer.yml calls this workflow with the PR number instead.
 
 on:
   pull_request:
     types: [closed]
     branches: [main]
-  workflow_call:
-    inputs:
-      pr:
-        description: Number of the merged pull request
-        required: true
-        type: string
 
 concurrency:
   group: release-${{ github.repository }}
@@ -27,44 +19,22 @@ permissions:
 
 jobs:
   release:
-    # In a called workflow `github.event_name` is the caller's event, so test the input.
-    if: inputs.pr != '' || github.event.pull_request.merged == true
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Load PR
         id: pr
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          CALL_PR: ${{ inputs.pr }}
           EVENT_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
           EVENT_AUTHOR: ${{ github.event.pull_request.user.login }}
           EVENT_MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
         run: |
           set -euo pipefail
-          if [[ -n "$CALL_PR" ]]; then
-            if ! [[ "$CALL_PR" =~ ^[0-9]+$ ]]; then
-              echo "::error::pr must be an integer"
-              exit 1
-            fi
-            json="$(gh api "repos/${REPO}/pulls/${CALL_PR}")"
-            if [[ "$(jq -r .merged <<<"$json")" != "true" ]]; then
-              echo "::error::PR #${CALL_PR} is not merged"
-              exit 1
-            fi
-            labels="$(jq -r '[.labels[].name] | join(",")' <<<"$json")"
-            author="$(jq -r .user.login <<<"$json")"
-            merge_sha="$(jq -r .merge_commit_sha <<<"$json")"
-          else
-            labels="$EVENT_LABELS"
-            author="$EVENT_AUTHOR"
-            merge_sha="$EVENT_MERGE_SHA"
-          fi
           {
-            echo "labels=$labels"
-            echo "author=$author"
-            echo "merge_sha=$merge_sha"
+            echo "labels=$EVENT_LABELS"
+            echo "author=$EVENT_AUTHOR"
+            echo "merge_sha=$EVENT_MERGE_SHA"
           } >> "$GITHUB_OUTPUT"
 
       - name: Resolve bump level

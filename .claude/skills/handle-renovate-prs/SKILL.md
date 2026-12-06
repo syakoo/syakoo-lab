@@ -9,8 +9,7 @@ description: >-
 
 # Handle Renovate PRs
 
-Batch triage for dependency PRs. The owner runs this on request (about weekly) instead of letting
-the maintainer gate spend AI usage on each Renovate push. **Do not merge. Do not label.** The owner
+Batch triage for dependency PRs, run by the owner on request. **Do not merge. Do not label.** The owner
 decides; report what is ready.
 
 ## Steps
@@ -46,7 +45,7 @@ decides; report what is ready.
   branch before reporting the PR as ready, and tell the owner the fix lives on a Renovate-owned branch.
 - Check the `semver:*` label is present before calling a PR ready (CI requires exactly one; Renovate defaults to patch).
   If it is missing or doubled, report the PR as not ready and name the label problem; do not add or remove labels.
-- Run only when the owner asks, in their own session. Never from the maintainer gate or other automation.
+- Run only when the owner asks, in their own session. Never from automation. The weekly sweep (`.github/workflows/weekly-sweep.yml`) handles stalled Renovate PRs one at a time; this skill is the owner's batch.
 
 ## Output
 

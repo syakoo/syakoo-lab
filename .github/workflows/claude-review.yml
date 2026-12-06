@@ -1,40 +1,27 @@
 name: Claude Review
 
-# Runs the `review-pull-request` skill when a PR is opened, marked ready, or gets new commits,
-# and when the maintainer gate asks for it (workflow_dispatch with `pr`).
-# `@claude review` (see claude.yml) is the manual path. Steps: `ai-workflow` rule.
-# Cost cap: one review per head sha, at most 3 per round (see the guard step).
-
-# The run name of a dispatched run is the PR number alone, so maintainer.yml can find the PR
-# (and use it in its concurrency group).
-run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.pr || github.workflow }}
+# Runs the `review-pull-request` skill once, when a PR is opened or marked ready.
+# New commits do not trigger another review (cost): `@claude review` (see claude.yml)
+# is the manual path. Steps: `ai-workflow` rule.
 
 on:
   pull_request:
-    types: [opened, ready_for_review, synchronize]
-  workflow_dispatch:
-    inputs:
-      pr:
-        description: Pull request number
-        required: true
-        type: string
+    types: [opened, ready_for_review]
 
 concurrency:
-  group: claude-review-${{ github.event.pull_request.number || inputs.pr }}
+  group: claude-review-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   review:
-    # The check name is what `decide.mjs` looks for (REVIEW_CHECK_PREFIX).
+    # The check name is what the weekly sweep ignores (scripts/weekly-sweep/plan.mjs).
     name: Claude Review
     # Same-repo, non-draft PRs only. Fork PRs get no secrets and are not reviewed.
-    # Renovate PRs are not reviewed (cost); the owner batches them.
-    # For workflow_dispatch the guard step checks the same things through the API.
+    # Renovate PRs are not reviewed (cost); the weekly sweep picks them up if they stall.
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.draft == false &&
+      github.event.pull_request.draft == false &&
       github.event.pull_request.user.login != 'renovate[bot]' &&
-      github.event.pull_request.head.repo.full_name == github.repository)
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Read-only on code. No dependency install: the PR's code must not run in a job that holds the token.
@@ -44,69 +31,26 @@ jobs:
       pull-requests: write
       id-token: write
     steps:
-      # pull_request: the merge ref of the PR (read-only context for the review).
-      # workflow_dispatch: main; the PR is read through `gh`.
+      # The merge ref of the PR (read-only context for the review).
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Guard (cost cap)
-        id: guard
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          PR: ${{ github.event.pull_request.number || inputs.pr }}
-        run: |
-          set -euo pipefail
-          if ! [[ "$PR" =~ ^[0-9]+$ ]]; then
-            echo "::error::pr must be an integer"
-            exit 1
-          fi
-          echo "pr=$PR" >> "$GITHUB_OUTPUT"
-
-          pr_json="$(gh api "repos/${REPO}/pulls/${PR}")"
-          head="$(jq -r .head.sha <<<"$pr_json")"
-          ok="$(jq -r '.state == "open" and .draft == false and .head.repo.full_name == "'"$REPO"'"' <<<"$pr_json")"
-          if [[ "$ok" != "true" ]]; then
-            echo "Skip: PR is not an open, non-draft, same-repo PR."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          # Markers count only as the first line of a trusted author's comment.
-          verdict="$(gh api --paginate --slurp "repos/${REPO}/issues/${PR}/comments" | jq -r --arg sha "$head" '
-            flatten as $c
-            | ($c | map(select(.user.login == "syakoo" and (.body | contains("@claude"))) | .created_at) | max // "") as $round
-            | ($c | map(select(
-                (.user.login | IN("syakoo", "claude[bot]", "github-actions[bot]"))
-                and ((.body | split("\n")[0] | gsub("^\\s+|\\s+$"; "")) | test("^<!-- review-pr( +[A-Za-z0-9_-]+=[^ ]+)* *-->$"))
-              ))) as $reviews
-            | if ($reviews | map(select(.body | split("\n")[0] | test("sha=" + $sha + " "))) | length) > 0
-              then "skip: this head already has a review"
-              elif ($reviews | map(select(.created_at > $round)) | length) >= 3
-              then "skip: 3 reviews in this round"
-              else "run" end')"
-          echo "Guard: $verdict"
-          if [[ "$verdict" == run ]]; then
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Run Claude review
-        if: steps.guard.outputs.skip != 'true'
         uses: anthropics/claude-code-action@d535f5172dec02b204866b393d6b20b9b2aaf98d # v1.0.266
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # PRs opened by these bots (the agent's own, and dependency updates) are
-          # reviewed too; the action rejects bot-triggered runs by default.
-          # github-actions: the maintainer gate dispatches this workflow (guard above caps it).
-          allowed_bots: "claude,renovate,github-actions"
+          # PRs opened by the agent's own bot are reviewed too; the action rejects
+          # bot-triggered runs by default.
+          allowed_bots: "claude"
+          # Only the owner's and the project bots' comments reach Claude; it cannot read
+          # the others (no `gh pr view --comments` / `gh issue view` below).
+          include_comments_by_actor: "${{ github.repository_owner }},claude[bot],github-actions[bot]"
           prompt: |
-            Review PR #${{ steps.guard.outputs.pr }} in ${{ github.repository }}
+            Review PR #${{ github.event.pull_request.number }} in ${{ github.repository }}
             with the `review-pull-request` skill (.claude/skills/review-pull-request).
             Post the result as one PR comment, starting with the marker line the skill requires.
             Do not edit files.
           claude_args: >-
-            --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh issue view:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*)"
+            --allowedTools "Bash(gh pr view ${{ github.event.pull_request.number }} --json number,title,body,headRefName,headRefOid,baseRefName,url),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*)"

@@ -1,6 +1,11 @@
 name: Setup Node.js and Pnpm
 description: Setup Node.js and Pnpm Action
 
+inputs:
+  save-cache:
+    description: Save the pnpm store cache. Set 'false' in jobs that run untrusted dependency code next to write tokens.
+    default: "true"
+
 runs:
   using: composite
   steps:
@@ -29,6 +34,16 @@ runs:
 
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       name: Setup pnpm cache
+      if: inputs.save-cache == 'true'
+      with:
+        path: ${{ env.STORE_PATH }}
+        key: ${{ runner.os }}-node-${{ hashFiles('**/.node-version') }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+        restore-keys: |
+          ${{ runner.os }}-node-${{ hashFiles('**/.node-version') }}-pnpm-store-
+
+    - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      name: Restore pnpm cache
+      if: inputs.save-cache != 'true'
       with:
         path: ${{ env.STORE_PATH }}
         key: ${{ runner.os }}-node-${{ hashFiles('**/.node-version') }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}

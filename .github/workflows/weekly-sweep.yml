@@ -77,6 +77,21 @@ jobs:
       KIND: ${{ matrix.kind }}
       SHA: ${{ matrix.sha }}
     steps:
+      # Second guard, independent of plan.mjs: never touch a PR from anyone but the
+      # owner or Renovate, from a fork, or with a head other than the one plan judged.
+      - name: Verify the PR is the owner's or Renovate's
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          read -r author head_repo head_sha base draft < <(gh api "repos/$REPO/pulls/$PR" \
+            --jq '[.user.login, (.head.repo.full_name // "none"), .head.sha, .base.ref, .draft] | @tsv')
+          case "$author" in syakoo|"renovate[bot]") ;; *) echo "::error::author $author is not allowed"; exit 1;; esac
+          [[ "$head_repo" == "$REPO" ]] || { echo "::error::head is in $head_repo, not this repo"; exit 1; }
+          [[ "$base" == "main" && "$draft" == "false" ]] || { echo "::error::not a ready PR to main"; exit 1; }
+          [[ "$head_sha" == "$SHA" ]] || { echo "::error::PR head moved since plan"; exit 1; }
+
       # `update` runs no PR code: it only asks GitHub to merge main into the branch.
       - name: Checkout main
         if: matrix.kind == 'update'

@@ -376,3 +376,4 @@ Outcome: **Human** (trust boundary). The owner approved on 2026-12-06 and chose 
 | 2026-12-06 | A malformed review with no `must` line read as clean (rule 8 was under `must > 0`) | Rule 8 is checked before `must > 0`, as in the old gate |
 | 2026-12-06 | No marker plus a moved head can also mean someone else pushed | The `pushed-unfinished` reason names both causes |
 | 2026-12-06 | Report text quotes check names and Claude's reasons | `renderReport` escapes `@` so the issue mentions nobody |
+| 2026-12-06 | Security re-check: the fix job trusted plan.mjs alone for who may be touched; issue titles (anyone can write them) were not escaped | The fix job re-reads the PR and refuses any author but the owner or Renovate, a fork, a non-main base, a draft or a moved head; issue titles are escaped too |

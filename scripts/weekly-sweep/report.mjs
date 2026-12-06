@@ -86,8 +86,10 @@ export function toLabel(plan, outcomes) {
  * @returns {string}
  */
 export function renderReport(plan, outcomes, issues, runUrl) {
-  // Reasons quote check names and Claude's text: keep them from mentioning anyone.
-  const line = (pr, text) => `- #${pr}: ${text.replaceAll("@", "@\u200b")}`;
+  // Reasons quote check names and Claude's text, and anyone can title an issue:
+  // keep them from mentioning anyone.
+  const quiet = (text) => text.replaceAll("@", "@\u200b");
+  const line = (pr, text) => `- #${pr}: ${quiet(text)}`;
   const byOutcome = (...kinds) =>
     outcomes
       .filter((o) => kinds.includes(o.outcome))
@@ -127,7 +129,7 @@ export function renderReport(plan, outcomes, issues, runUrl) {
       ],
     ],
     ["Skipped", byStatus("skipped")],
-    ["Open issues", issues.map((i) => `- #${i.number} ${i.title}`)],
+    ["Open issues", issues.map((i) => `- #${i.number} ${quiet(i.title)}`)],
   ];
 
   const body = sections

@@ -114,6 +114,16 @@ describe("renderReport", () => {
     expect(out).not.toContain("@someone");
   });
 
+  it("does not let an issue title mention anyone", () => {
+    const out = renderReport(
+      { fix: [], human: [], report: [] },
+      [],
+      [{ number: 1, title: "ping @someone" }],
+      "u",
+    );
+    expect(out).not.toContain("@someone");
+  });
+
   it("says so when there is nothing", () => {
     expect(
       renderReport({ fix: [], human: [], report: [] }, [], [], "u"),

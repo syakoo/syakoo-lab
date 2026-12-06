@@ -205,7 +205,7 @@ describe("planSweep", () => {
         pr({ number: 1, checks: semverOnly }),
         pr({ number: 2, mergeState: "DIRTY" }),
         pr({ number: 3, checks: red, files: [".github/workflows/ci.yml"] }),
-        pr({ number: 4, review: { must: 1, malformed: true, createdAt: OLD } }),
+        pr({ number: 4, review: { must: 0, malformed: true, createdAt: OLD } }),
       ],
       NOW,
     );

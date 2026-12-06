@@ -1,7 +1,7 @@
 # Weekly AI maintenance — design
 
 - Date: 2026-12-05
-- Status: agreed
+- Status: implemented
 - Requirements: [requirements.md](./requirements.md)
 
 ## Approach
@@ -365,3 +365,14 @@ Does the owner need to review?
 | Open question | No | Renovate `ci` fix vs. report-only: settled by the owner (fix allowed) |
 
 Outcome: **Human** (trust boundary). The owner approved on 2026-12-06 and chose to allow `ci` fixes on Renovate PRs.
+
+## Changes during implementation
+
+| Date | What differed | What changed |
+| --- | --- | --- |
+| 2026-12-06 | `renderReport` needed the run link more than the date; the date belongs to the issue title | `renderReport(plan, outcomes, issues, runUrl)`; `cli.mjs` puts the date in the title |
+| 2026-12-06 | The dry run needs to show which PRs would be fixed | Added outcome `planned` and the section "Would fix (dry run)" |
+| 2026-12-06 | Labeling needs the PRs from both the plan and the verdicts | Exported `toLabel(plan, outcomes)` from `report.mjs` |
+| 2026-12-06 | A malformed review with no `must` line read as clean (rule 8 was under `must > 0`) | Rule 8 is checked before `must > 0`, as in the old gate |
+| 2026-12-06 | No marker plus a moved head can also mean someone else pushed | The `pushed-unfinished` reason names both causes |
+| 2026-12-06 | Report text quotes check names and Claude's reasons | `renderReport` escapes `@` so the issue mentions nobody |

@@ -52,7 +52,8 @@ export function settle(fix, after) {
       return {
         ...base,
         outcome: "pushed-unfinished",
-        reason: "pushed, then stopped before reporting — check it",
+        reason:
+          "head moved but no marker (the attempt stopped after a push, or someone else pushed) — check it",
       };
     return {
       ...base,

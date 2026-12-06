@@ -8,12 +8,12 @@
  * Design: docs/changes/20261205-weekly-ai-maintenance/design.md
  */
 
-export const OWNER = "syakoo";
-export const RENOVATE = "renovate[bot]";
-export const TRUSTED_AUTHORS = [OWNER, "claude[bot]", "github-actions[bot]"];
+const OWNER = "syakoo";
+const RENOVATE = "renovate[bot]";
+const TRUSTED_AUTHORS = [OWNER, "claude[bot]", "github-actions[bot]"];
 export const NEEDS_HUMAN = "needs-human";
-export const FIX_CAP = 5;
-export const STALL_MS = 24 * 60 * 60 * 1000;
+const FIX_CAP = 5;
+const STALL_MS = 24 * 60 * 60 * 1000;
 
 /** External previews and the review itself neither block nor fail. */
 const IGNORED_CHECK_PREFIXES = ["Cloudflare Pages", "Claude Review"];
@@ -56,7 +56,7 @@ const MERGEABLE_STATES = new Set(["CLEAN", "HAS_HOOKS"]);
  */
 
 /** @returns {boolean} */
-export function isTrusted(author) {
+function isTrusted(author) {
   return TRUSTED_AUTHORS.includes(author);
 }
 
@@ -144,7 +144,7 @@ export function latestChecks(checks) {
 }
 
 /** @returns {boolean} */
-export function isProtectedPath(path) {
+function isProtectedPath(path) {
   return (
     PROTECTED_DIRS.some((dir) => path.startsWith(dir)) ||
     path === "CLAUDE.md" ||
@@ -195,7 +195,7 @@ function classify(pr, now) {
       "ci",
       `CI failed (${failed.map((c) => c.name).join(", ")})`,
     );
-  // 7.
+  // 7. Pending.
   if (checks.some((c) => c.status !== "completed"))
     return report("waiting", "checks are running");
 
@@ -206,9 +206,11 @@ function classify(pr, now) {
     pr.sweepMarkers.some(
       (m) => m.kind === "review" && m.createdAt > review.createdAt,
     );
-  if (!isRenovate && review !== null && review.must > 0 && !tried) {
+  if (!isRenovate && review !== null && !tried) {
+    // Checked before `must`: an unreadable review must not pass as clean.
     if (review.malformed) return human("review could not be read");
-    return candidate("review", `review has ${review.must} must`);
+    if (review.must > 0)
+      return candidate("review", `review has ${review.must} must`);
   }
 
   // 10. Branch state. Renovate rebases its own branches.

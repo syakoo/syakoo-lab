@@ -1,7 +1,7 @@
 # Weekly AI maintenance
 
 - Date: 2026-12-05
-- Status: agreed
+- Status: implemented
 
 ## Why
 

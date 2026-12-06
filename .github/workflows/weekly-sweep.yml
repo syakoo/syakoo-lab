@@ -127,8 +127,25 @@ jobs:
         uses: ./.github/actions/setup-safe-chain
 
       - name: Install dependencies with safe-chain
+        id: install
         if: matrix.kind != 'update'
         run: pnpm install --frozen-lockfile
+
+      # Claude cannot install (an out-of-date lockfile, or a package safe-chain holds
+      # back), so retrying would fail the same way every week: hand it to the owner.
+      - name: Hand an install failure to the owner
+        if: failure() && steps.install.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          printf '<!-- weekly-sweep run=%s kind=%s sha=%s verdict=human -->\n%s\n' \
+            "$RUN_ID" "$KIND" "$SHA" \
+            "pnpm install --frozen-lockfile failed (lockfile out of date, or a package held back by safe-chain); Claude cannot fix that. Log: $RUN_URL" \
+            | gh pr comment "$PR" --repo "$REPO" --body-file -
 
       # Claude reads no PR comment itself: it gets only the review plan.mjs picked
       # (a trusted author's), so nobody else's comment can steer the fix.

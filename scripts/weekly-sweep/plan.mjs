@@ -29,9 +29,9 @@ const PROTECTED_DIRS = [".github/", ".claude/", ".githooks/"];
 const MERGEABLE_STATES = new Set(["CLEAN", "HAS_HOOKS"]);
 
 /**
- * @typedef {{ author: string, body: string, createdAt: string }} Comment
+ * @typedef {{ id?: number, author: string, body: string, createdAt: string }} Comment
  * @typedef {{ id?: number, name: string, status: string, conclusion: string | null }} Check
- * @typedef {{ must: number, malformed?: boolean, createdAt: string }} Review
+ * @typedef {{ id?: number, must: number, malformed?: boolean, createdAt: string }} Review
  * @typedef {{ run: string, kind: string, sha: string, verdict: string, createdAt: string, reason: string }} SweepMarker
  *
  * @typedef {object} PullRequest
@@ -42,7 +42,7 @@ const MERGEABLE_STATES = new Set(["CLEAN", "HAS_HOOKS"]);
  * @property {string} base
  * @property {string} branch
  * @property {string} headSha
- * @property {string} updatedAt ISO time
+ * @property {string} activeAt ISO time of the last trusted activity (`activeAt`)
  * @property {string[]} labels
  * @property {string[]} files
  * @property {string} mergeState GraphQL `mergeStateStatus`
@@ -50,7 +50,8 @@ const MERGEABLE_STATES = new Set(["CLEAN", "HAS_HOOKS"]);
  * @property {Review | null} review newest trusted review, whatever its sha
  * @property {SweepMarker[]} sweepMarkers
  *
- * @typedef {{ pr: number, kind: "ci" | "review" | "update", branch: string, sha: string, reason: string }} FixEntry
+ * @typedef {{ pr: number, kind: "ci" | "review" | "update", branch: string, sha: string, reason: string, reviewId?: number }} FixEntry
+ *   `reviewId`: for `review`, the trusted review comment the fix job hands to Claude
  * @typedef {"needs-human" | "active" | "waiting" | "ready" | "overflow" | "no-change" | "skipped"} ReportStatus
  * @typedef {{ fix: FixEntry[], human: { pr: number, reason: string }[], report: { pr: number, status: ReportStatus, reason: string }[] }} Plan
  */
@@ -86,6 +87,24 @@ function newestFirst(comments) {
 }
 
 /**
+ * When the PR last moved by our hand: opened, pushed to, or commented on by a
+ * trusted author. Anyone else's comment bumps GitHub's `updated_at`, so it must
+ * not keep a PR "active".
+ * @param {string} openedAt
+ * @param {string} headCommittedAt
+ * @param {Comment[]} comments
+ * @returns {string} ISO time
+ */
+export function activeAt(openedAt, headCommittedAt, comments) {
+  const times = [
+    openedAt,
+    headCommittedAt,
+    ...comments.filter((c) => isTrusted(c.author)).map((c) => c.createdAt),
+  ].map((t) => Date.parse(t));
+  return new Date(Math.max(...times)).toISOString();
+}
+
+/**
  * The newest trusted `review-pr` comment, whatever sha it covers: the review
  * runs once, so later pushes must not hide its findings.
  * @param {Comment[]} comments
@@ -100,8 +119,12 @@ export function pickReview(comments) {
   // The review is LLM-written: a missing table must not read as "clean", and a
   // table that says 0 while the list has a `must` line must not either.
   const listed = (c.body.match(/^\s*\d+\.\s*\*\*\[must\b/gm) ?? []).length;
-  if (!row) return { must: listed, malformed: true, createdAt: c.createdAt };
-  return { must: Math.max(Number(row[1]), listed), createdAt: c.createdAt };
+  const base = {
+    ...(c.id === undefined ? {} : { id: c.id }),
+    createdAt: c.createdAt,
+  };
+  if (!row) return { must: listed, malformed: true, ...base };
+  return { must: Math.max(Number(row[1]), listed), ...base };
 }
 
 /**
@@ -172,8 +195,8 @@ function classify(pr, now) {
   if (pr.labels.includes(NEEDS_HUMAN))
     return report("needs-human", "labeled needs-human");
   // 3. Someone is working on it.
-  if (now - Date.parse(pr.updatedAt) < STALL_MS)
-    return report("active", "updated within 24 hours");
+  if (now - Date.parse(pr.activeAt) < STALL_MS)
+    return report("active", "our activity within 24 hours");
   // 4. Only the owner's and Renovate's PRs are fixed.
   const isRenovate = pr.author === RENOVATE;
   if (pr.author !== OWNER && !isRenovate)
@@ -283,11 +306,14 @@ export function planSweep(prs, now, cap = FIX_CAP) {
         branch: pr.branch,
         sha: pr.headSha,
         reason: c.reason,
+        ...(c.kind === "review" && pr.review?.id !== undefined
+          ? { reviewId: pr.review.id }
+          : {}),
       },
     });
   }
 
-  candidates.sort((a, b) => a.pr.updatedAt.localeCompare(b.pr.updatedAt));
+  candidates.sort((a, b) => a.pr.activeAt.localeCompare(b.pr.activeAt));
   for (const [i, { entry }] of candidates.entries()) {
     if (i < cap) plan.fix.push(entry);
     else

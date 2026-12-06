@@ -111,17 +111,18 @@ Input, one entry per open PR. `cli.mjs plan` fills these in with `gh`:
 
 | Field | Source |
 | --- | --- |
-| `number`, `author`, `draft`, `isFork`, `base`, `branch`, `headSha`, `updatedAt`, `labels` | REST `pulls` |
+| `number`, `author`, `draft`, `isFork`, `base`, `branch`, `headSha`, `labels` | REST `pulls` |
+| `activeAt` | Newest of: PR opened, head commit, trusted comment (`activeAt`); anyone else's comment does not count |
 | `files` | REST `pulls/{n}/files` |
 | `mergeState` | GraphQL `mergeStateStatus` |
 | `checks` | REST `check-runs` for the head sha, reduced with `latestChecks` |
-| `review` | Newest trusted `review-pr` comment, **whatever its sha**: `{must, malformed?, createdAt}` or `null` (`pickReview`) |
+| `review` | Newest trusted `review-pr` comment, **whatever its sha**: `{id, must, malformed?, createdAt}` or `null` (`pickReview`) |
 | `sweepMarkers` | Trusted `weekly-sweep` markers: `{kind, sha, verdict, createdAt}[]` (`pickSweepMarkers`) |
 
 Output:
 
 ```ts
-type FixEntry = { pr: number; kind: "ci" | "review" | "update"; branch: string; sha: string; reason: string };
+type FixEntry = { pr: number; kind: "ci" | "review" | "update"; branch: string; sha: string; reason: string; reviewId?: number };
 type Plan = {
   fix: FixEntry[]; // length ≤ cap
   human: { pr: number; reason: string }[]; // label needs-human now
@@ -143,7 +144,7 @@ The rules are applied in order, and the first match wins:
 | --- | --- | --- |
 | 1 | draft, fork, or base ≠ `main` | `report: skipped` |
 | 2 | label `needs-human` | `report: needs-human` (not touched) |
-| 3 | `now - updatedAt < 24h` | `report: active` |
+| 3 | `now - activeAt < 24h` | `report: active` |
 | 4 | author is neither `syakoo` nor `renovate[bot]` | `report: skipped` (not ours to fix) |
 | 5 | the only failed check is `semver-label` | `human` ("add one semver:* label"; Claude cannot label) |
 | 6 | a non-ignored check failed | candidate `ci` |
@@ -160,7 +161,7 @@ Then, for the candidates:
 
 1. **Already judged** → `report: no-change`, with the reason from the marker.
 2. A `ci` or `review` candidate whose `files` include a protected path (`.github/`, `.claude/`, `.githooks/`, `CLAUDE.md`) → `human` ("fix would touch a protected path"). An `update` changes nothing in the PR's own diff, so it stays a candidate.
-3. Sort the rest by `updatedAt`, oldest first. The first `cap` (5) go to `fix`, and the remainder go to `report: overflow`.
+3. Sort the rest by `activeAt`, oldest first. The first `cap` (5) go to `fix`, and the remainder go to `report: overflow`.
 
 ### Fix job contract (one Claude run per `fix` entry)
 
@@ -169,7 +170,7 @@ The matrix is `fromJSON(needs.plan.outputs.fix)`, with `fail-fast: false`. The j
 | Kind | Checkout | Install | Prompt |
 | --- | --- | --- | --- |
 | `ci` | the PR branch; refuse unless `HEAD == sha` | `pnpm install --frozen-lockfile` through safe-chain | Read the failing logs (`gh run list --commit`, `gh run view --log-failed`) and fix the cause. Never skip, disable or loosen a check |
-| `review` | the PR branch; refuse unless `HEAD == sha` | same | Run `address-pr-review` on the newest review, `must` findings only. A finding already fixed counts as `ok` |
+| `review` | the PR branch; refuse unless `HEAD == sha` | same | Fix the `must` findings of the review `reviewId` names, handed to Claude in the prompt; Claude reads no PR comment itself. A finding already fixed counts as `ok` |
 | `update` | `main` (no PR code) | none | Run exactly `gh api -X PUT repos/<repo>/pulls/<n>/update-branch -f expected_head_sha=<sha>`. If it fails, verdict `human` |
 
 - `--max-turns 8`. The allowlist is the old triage list, minus what a kind does not need: `update` gets only `gh api -X PUT .../update-branch` and `gh pr comment`.
@@ -378,3 +379,4 @@ Outcome: **Human** (trust boundary). The owner approved on 2026-12-06 and chose 
 | 2026-12-06 | Report text quotes check names and Claude's reasons | `renderReport` escapes `@` so the issue mentions nobody |
 | 2026-12-06 | Security re-check: the fix job trusted plan.mjs alone for who may be touched; issue titles (anyone can write them) were not escaped | The fix job re-reads the PR and refuses any author but the owner or Renovate, a fork, a non-main base, a draft or a moved head; issue titles are escaped too |
 | 2026-12-06 | The `review` fix and `address-pr-review` read every PR comment, so anyone could post a fake review with `must` findings | The prompt names the trusted review comment (owner or project bots, `review-pr` marker); `address-pr-review` acts only on the owner's and the project bots' feedback |
+| 2026-12-06 | The filter above was a prompt instruction, not a guarantee; and anyone's comment kept a PR `active` | Deterministic: the sweep hands Claude only the review `reviewId` names, with no tool to read other comments; `claude.yml` and `claude-review.yml` pass only the owner's and the project bots' comments (`include_comments_by_actor`) and drop `gh pr view --comments` / `gh issue view`; `updatedAt` became `activeAt` (trusted activity only) |

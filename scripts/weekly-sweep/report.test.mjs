@@ -63,7 +63,7 @@ describe("renderReport", () => {
       { pr: 3, status: "needs-human", reason: "labeled needs-human" },
       { pr: 4, status: "ready", reason: "green and clean" },
       { pr: 5, status: "overflow", reason: "over the cap of 5" },
-      { pr: 6, status: "active", reason: "updated within 24 hours" },
+      { pr: 6, status: "active", reason: "our activity within 24 hours" },
       { pr: 7, status: "skipped", reason: "draft" },
     ],
   };

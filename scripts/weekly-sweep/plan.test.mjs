@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  activeAt,
   latestChecks,
   parseMarker,
   pickReview,
@@ -31,7 +32,7 @@ function pr(overrides = {}) {
     base: "main",
     branch: "claude/x",
     headSha: SHA,
-    updatedAt: OLD,
+    activeAt: OLD,
     labels: ["semver:patch"],
     files: ["src/a.ts"],
     mergeState: "CLEAN",
@@ -95,6 +96,18 @@ describe("pickReview", () => {
     expect(
       pickReview([c("claude[bot]", `${body(0)}\n1. **[must] x**`)])?.must,
     ).toBe(1);
+  });
+});
+
+describe("activeAt", () => {
+  const c = (author, createdAt) => ({ author, body: "", createdAt });
+  it("counts only trusted comments, the open and the head commit", () => {
+    expect(
+      activeAt("2026-12-01T00:00:00Z", "2026-12-02T00:00:00Z", [
+        c("syakoo", "2026-12-03T00:00:00Z"),
+        c("someone", "2026-12-06T00:00:00Z"),
+      ]),
+    ).toBe("2026-12-03T00:00:00.000Z");
   });
 });
 
@@ -177,7 +190,7 @@ describe("planSweep", () => {
 
   it("does not touch a PR updated within a day (5)", () => {
     const plan = planSweep(
-      [pr({ checks: red, updatedAt: "2026-12-06T01:00:00Z" })],
+      [pr({ checks: red, activeAt: "2026-12-06T01:00:00Z" })],
       NOW,
     );
     expect(plan.fix).toEqual([]);
@@ -220,13 +233,13 @@ describe("planSweep", () => {
       pr({
         number: i + 1,
         checks: red,
-        updatedAt: `2026-12-0${5 - (i % 3)}T0${i}:00:00Z`,
+        activeAt: `2026-12-0${5 - (i % 3)}T0${i}:00:00Z`,
       }),
     );
     const plan = planSweep(prs, NOW);
     expect(plan.fix).toHaveLength(5);
     expect(plan.report.filter((r) => r.status === "overflow")).toHaveLength(2);
-    const times = plan.fix.map((f) => prs[f.pr - 1].updatedAt);
+    const times = plan.fix.map((f) => prs[f.pr - 1].activeAt);
     expect([...times].sort()).toEqual(times);
   });
 
@@ -253,8 +266,11 @@ describe("planSweep", () => {
   });
 
   it("tries an open review once, even after the head moved", () => {
-    const review = { must: 2, createdAt: "2026-12-01T00:00:00Z" };
-    expect(planSweep([pr({ review })], NOW).fix[0]?.kind).toBe("review");
+    const review = { id: 77, must: 2, createdAt: "2026-12-01T00:00:00Z" };
+    expect(planSweep([pr({ review })], NOW).fix[0]).toMatchObject({
+      kind: "review",
+      reviewId: 77,
+    });
     const tried = [marker("review", "pushed", "older", "2026-12-02T00:00:00Z")];
     const plan = planSweep([pr({ review, sweepMarkers: tried })], NOW);
     expect(plan.fix).toEqual([]);

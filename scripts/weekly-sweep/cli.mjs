@@ -18,6 +18,7 @@ import { appendFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import {
+  activeAt,
   latestChecks,
   NEEDS_HUMAN,
   pickReview,
@@ -41,6 +42,7 @@ function list(path) {
 
 function comments(repo, n) {
   return list(`repos/${repo}/issues/${n}/comments?per_page=100`).map((c) => ({
+    id: c.id,
     author: c.user.login,
     body: c.body ?? "",
     createdAt: c.created_at,
@@ -82,7 +84,12 @@ function readPullRequest(repo, pr) {
     base: pr.base.ref,
     branch: pr.head.ref,
     headSha: pr.head.sha,
-    updatedAt: pr.updated_at,
+    activeAt: activeAt(
+      pr.created_at,
+      JSON.parse(gh("api", `repos/${repo}/commits/${pr.head.sha}`)).commit
+        .committer.date,
+      all,
+    ),
     labels: pr.labels.map((l) => l.name),
     files: list(`repos/${repo}/pulls/${n}/files?per_page=100`).map(
       (f) => f.filename,

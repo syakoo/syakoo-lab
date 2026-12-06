@@ -44,10 +44,13 @@ jobs:
           # PRs opened by the agent's own bot are reviewed too; the action rejects
           # bot-triggered runs by default.
           allowed_bots: "claude"
+          # Only the owner's and the project bots' comments reach Claude; it cannot read
+          # the others (no `gh pr view --comments` / `gh issue view` below).
+          include_comments_by_actor: "${{ github.repository_owner }},claude[bot],github-actions[bot]"
           prompt: |
             Review PR #${{ github.event.pull_request.number }} in ${{ github.repository }}
             with the `review-pull-request` skill (.claude/skills/review-pull-request).
             Post the result as one PR comment, starting with the marker line the skill requires.
             Do not edit files.
           claude_args: >-
-            --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh issue view:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*)"
+            --allowedTools "Bash(gh pr view ${{ github.event.pull_request.number }} --json number,title,body,headRefName,headRefOid,baseRefName,url),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*)"

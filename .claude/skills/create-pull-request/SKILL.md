@@ -1,26 +1,21 @@
 ---
 name: create-pull-request
 description: >-
-  Open the Draft PR when an sdf piece of work starts, and finalize its body and
-  mark it ready when implementation is reviewed. Use when creating a pull request,
-  opening a draft PR, pushing for review, or completing an sdf implementation.
+  Open the pull request when an sdf piece of work has a clean review: push the
+  branch, write the body, attach one semver label. Use when creating a pull
+  request, pushing for review, or completing an sdf implementation.
 ---
 
 # Create pull request
 
-The PR is opened as a **Draft** when `sdf-requirements` starts (see the `sdf` rule) and finalized when `sdf-implement` has a clean review. Never open a second PR for the same work.
+Work in progress lives on a pushed branch with no PR (see the `sdf` rule). The PR is opened once, ready for review, when `sdf-implement` has a clean review. Opening it starts the automatic review and makes it visible to the weekly sweep. Never open a second PR for the same work.
 
-## Open the Draft PR
-
-1. Push the branch: `git push -u origin HEAD`.
-2. `gh pr create --draft` with the title and a short body (the Problem section below; the rest is added at finalize).
-3. Attach exactly one `semver:*` label (CI requires it): `semver:major` = breaking, `semver:minor` = feature, `semver:patch` = fix/docs/chore. Adjust it at finalize if the impact changed.
-
-## Finalize
+## Open
 
 1. Confirm the fresh-context review has no **Must fix** left.
-2. Rewrite the body in the format below with `gh pr edit --body-file -`.
-3. `gh pr ready`.
+2. Push the branch: `git push -u origin HEAD`.
+3. `gh pr create` (not `--draft`) with the title and the body in the format below (`--body-file -`).
+4. Attach exactly one `semver:*` label (CI requires it): `semver:major` = breaking, `semver:minor` = feature, `semver:patch` = fix/docs/chore.
 
 ## Title
 

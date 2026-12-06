@@ -68,8 +68,8 @@ Every finding carries exactly one label.
 ## Output format
 
 Post this as the PR comment. **Summary goes first.** The very first line of the comment is the marker
-`<!-- review-pr sha=<headRefOid> -->` (the `headRefOid` from step 1, in full). The maintainer gate
-(`scripts/maintainer/`) reads it to know which commit the review covers; do not quote it elsewhere.
+`<!-- review-pr sha=<headRefOid> -->` (the `headRefOid` from step 1, in full). The weekly sweep
+(`scripts/weekly-sweep/`) reads it to find open `must` findings; do not quote it elsewhere.
 
 ```markdown
 <!-- review-pr sha=<headRefOid> -->

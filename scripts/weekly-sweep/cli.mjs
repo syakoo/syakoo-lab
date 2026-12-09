@@ -43,7 +43,8 @@ async function gh(...args) {
 /**
  * `gh` for reads: retries a GitHub 5xx twice, 5 s then 10 s apart, since one
  * bad gateway would otherwise stop the whole sweep. Writes are not retried: a
- * 5xx may come after the write landed, and a retry would duplicate it.
+ * 5xx may come after the write landed, and retrying `issue create` would open
+ * a second report.
  * @returns {Promise<string>}
  */
 async function ghRead(...args) {
@@ -54,6 +55,9 @@ async function ghRead(...args) {
       if (attempt === 2 || !/\(HTTP 5\d\d\)/.test(String(error.stderr))) {
         throw error;
       }
+      console.error(
+        `${String(error.stderr).trim()}; retrying gh ${args.join(" ")}`,
+      );
       await sleep(5000 * (attempt + 1));
     }
   }

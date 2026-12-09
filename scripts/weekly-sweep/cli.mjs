@@ -27,6 +27,10 @@ import {
 } from "./plan.mjs";
 import { REPORT_LABEL, renderReport, settle, toLabel } from "./report.mjs";
 
+function sleep(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
 /** @returns {string} */
 function gh(...args) {
   return execFileSync("gh", args, {
@@ -35,9 +39,28 @@ function gh(...args) {
   });
 }
 
+/**
+ * `gh` for reads: retries a GitHub 5xx twice, 5 s then 10 s apart, since one
+ * bad gateway would otherwise stop the whole sweep. Writes are not retried: a
+ * 5xx may come after the write landed, and a retry would duplicate it.
+ * @returns {string}
+ */
+function ghRead(...args) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return gh(...args);
+    } catch (error) {
+      if (attempt === 2 || !/\(HTTP 5\d\d\)/.test(String(error.stderr))) {
+        throw error;
+      }
+      sleep(5000 * (attempt + 1));
+    }
+  }
+}
+
 /** Every page of a REST list. @returns {any[]} */
 function list(path) {
-  return JSON.parse(gh("api", "--paginate", "--slurp", path)).flat();
+  return JSON.parse(ghRead("api", "--paginate", "--slurp", path)).flat();
 }
 
 function comments(repo, n) {
@@ -56,14 +79,14 @@ function mergeState(repo, n) {
   for (let attempt = 0; ; attempt++) {
     const state = readMergeState(repo, n);
     if (state !== "UNKNOWN" || attempt === 2) return state;
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000);
+    sleep(3000);
   }
 }
 
 function readMergeState(repo, n) {
   const [owner, name] = repo.split("/");
   return JSON.parse(
-    gh(
+    ghRead(
       "api",
       "graphql",
       "-f",
@@ -95,7 +118,7 @@ function readPullRequest(repo, pr) {
     headSha: pr.head.sha,
     activeAt: activeAt(
       pr.created_at,
-      JSON.parse(gh("api", `repos/${repo}/commits/${pr.head.sha}`)).commit
+      JSON.parse(ghRead("api", `repos/${repo}/commits/${pr.head.sha}`)).commit
         .committer.date,
       all,
     ),
@@ -156,7 +179,7 @@ function report(repo, dryRun) {
         thePlan.fix,
         Object.fromEntries(
           thePlan.fix.map((f) => {
-            const pr = JSON.parse(gh("api", `repos/${repo}/pulls/${f.pr}`));
+            const pr = JSON.parse(ghRead("api", `repos/${repo}/pulls/${f.pr}`));
             const marker =
               pickSweepMarkers(comments(repo, f.pr)).find(
                 (m) => m.run === runId,

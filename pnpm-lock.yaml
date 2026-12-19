@@ -181,6 +181,14 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  axios: ^1.15.0
+  jest: 30.5.2
+  jest-circus: 30.5.2
+  jest-runner: 30.5.2
+  jest-environment-node: 30.5.2
+  '@jest/types': 30.5.1
+
 importers:
 
   .:
@@ -4080,7 +4088,7 @@ packages:
     resolution: {integrity: sha512-frenWThr5ddnnokcX5N4gwi41hA5TiUOdhv/JoGcJrOaktHjrk4/7XbiHKW52lgKX+vei6QkRlgM7fkYQ15nPg==}
     engines: {node: ^14.15.0 || ^16.10.0 || >=18.0.0}
     peerDependencies:
-      jest: '>=20 <31'
+      jest: 30.5.2
     peerDependenciesMeta:
       jest:
         optional: true
@@ -4148,7 +4156,7 @@ packages:
     resolution: {integrity: sha512-SFmHcvdueTswZlVhPCWfLXMazvwZlA2UZTrcE7MC3NwEVeWvEcOx6HUe+igMbnmA6qowuBSW4in8iC6J2EYsgQ==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
-      jest: ^30.0.0
+      jest: 30.5.2
 
   jest-watcher@30.5.2:
     resolution: {integrity: sha512-rqRgg4R11GA9m1UsEZwQeixHsgZReCn6TOHAHtIH33yXrIvoX0OGPA20Yzzjkz7X40fZvcRSxEpQppYPcWzmcQ==}

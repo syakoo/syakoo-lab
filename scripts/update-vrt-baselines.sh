@@ -61,8 +61,9 @@ pnpm exec wait-on "http://127.0.0.1:${PORT}"
 
 echo "==> Updating baselines in Linux/Chromium"
 # Anonymous volume for /work/node_modules keeps the host install untouched.
-# engine-strict override: mounted .npmrc sets engine-strict=true; Playwright
-# images may lag package.json engines Node — do not rely on NPM_CONFIG alone.
+# engine-strict override: the mounted pnpm-workspace.yaml sets engineStrict, which
+# outranks global config, so pass it as a flag; Playwright images may lag
+# package.json engines Node.
 docker run --rm \
   --platform "${PLATFORM}" \
   --add-host=host.docker.internal:host-gateway \
@@ -76,8 +77,7 @@ docker run --rm \
     set -euo pipefail
     corepack enable
     corepack prepare pnpm@${PNPM_VERSION} --activate
-    pnpm config set engine-strict false
-    pnpm install --frozen-lockfile
+    pnpm install --frozen-lockfile --config.engine-strict=false
     pnpm exec test-storybook \
       --url http://host.docker.internal:${PORT} \
       --excludeTags skip-vrt \

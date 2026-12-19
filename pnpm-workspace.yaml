@@ -1,0 +1,20 @@
+engineStrict: true
+
+# Do not install a package released less than 7 days (10080 minutes) ago.
+minimumReleaseAge: 10080
+
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": true
+  core-js-pure: true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+
+overrides:
+  axios: ^1.15.0
+  jest: 30.5.2
+  jest-circus: 30.5.2
+  jest-runner: 30.5.2
+  jest-environment-node: 30.5.2
+  "@jest/types": 30.5.1

@@ -61,6 +61,7 @@ pnpm exec wait-on "http://127.0.0.1:${PORT}"
 
 echo "==> Updating baselines in Linux/Chromium"
 # Anonymous volume for /work/node_modules keeps the host install untouched.
+# pnpm comes from npm: Playwright images on Node 25+ ship without corepack.
 # engine-strict override: the mounted pnpm-workspace.yaml sets engineStrict, which
 # outranks global config, so pass it as a flag; Playwright images may lag
 # package.json engines Node.
@@ -75,8 +76,7 @@ docker run --rm \
   "${IMAGE}" \
   bash -lc "
     set -euo pipefail
-    corepack enable
-    corepack prepare pnpm@${PNPM_VERSION} --activate
+    npm install -g --no-audit --no-fund pnpm@${PNPM_VERSION}
     pnpm install --frozen-lockfile --config.engine-strict=false
     pnpm exec test-storybook \
       --url http://host.docker.internal:${PORT} \

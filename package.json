@@ -59,7 +59,7 @@
     "tailwind-merge": "^3.4.0",
     "tailwindcss": "^4.1.18",
     "ts-pattern": "^5.7.1",
-    "waku": "1.0.0-rc.7",
+    "waku": "1.0.0-rc.8",
     "zod": "^4.0.0"
   },
   "devDependencies": {

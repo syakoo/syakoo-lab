@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef } from "react";
 
 // NOTE: Waku の Router は Storybook に存在しないため、
-// `waku` / `waku/router/server` をこのスタブに差し替えている (main.ts の alias)
+// `waku` をこのスタブに差し替えている (main.ts の alias)
 
 type RouterState = { path: string; query: string };
 
@@ -20,7 +20,3 @@ export const Link = ({ to, children, ...props }: LinkProps) => (
     {children}
   </a>
 );
-
-export const unstable_notFound = (): never => {
-  throw new Error("notFound() was called");
-};

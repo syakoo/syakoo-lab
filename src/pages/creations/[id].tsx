@@ -22,10 +22,10 @@ export const getConfig = async () => {
 };
 
 type Props = {
-  id: string;
+  params: { id: string };
 };
 
-const CreationDetailPage = async ({ id }: Props) => {
+const CreationDetailPage = async ({ params: { id } }: Props) => {
   const creation = await readCreationById(id);
 
   if (creation === null) {

@@ -166,4 +166,4 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           HAS_DIFFS: ${{ steps.vrt.outputs.has_diffs }}
-        run: bash ./scripts/comment-vrt-report.sh
+        run: pnpm exec tsx --tsconfig ./tsconfig.json ./scripts/comment-vrt-report.ts

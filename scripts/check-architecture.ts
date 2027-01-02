@@ -6,12 +6,7 @@ const ROOT = resolve(import.meta.dirname, "..");
 const SRC = resolve(ROOT, "src");
 
 type Layer =
-  | "pages"
-  | "widgets"
-  | "features"
-  | "entities"
-  | "contents"
-  | "shared";
+  "pages" | "widgets" | "features" | "entities" | "contents" | "shared";
 
 /** Lower rank = higher FSD layer (may depend on layers with higher rank). */
 const LAYER_RANK: Record<Layer, number> = {

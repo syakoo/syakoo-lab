@@ -1,0 +1,228 @@
+diff --git a/dist/index.js b/dist/index.js
+index 3f5d42e53289518621b04db53f0b510688a73804..2b4050e40bba4c3a9482d893b90b09af747e5dc6 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -192,7 +192,7 @@ var requestPrototype = {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(requestPrototype, k, {
+     value: function() {
+       return this[getRequestCache]()[k]();
+@@ -311,7 +311,7 @@ var Response2 = class _Response {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(Response2.prototype, k, {
+     value: function() {
+       return this[getResponseCache]()[k]();
+diff --git a/dist/index.mjs b/dist/index.mjs
+index a3672e2c9703f72f49b402a6fe1a117f53e346af..e6b721c523d6f3ed22030e93851c75c4d53404a8 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -153,7 +153,7 @@ var requestPrototype = {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(requestPrototype, k, {
+     value: function() {
+       return this[getRequestCache]()[k]();
+@@ -272,7 +272,7 @@ var Response2 = class _Response {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(Response2.prototype, k, {
+     value: function() {
+       return this[getResponseCache]()[k]();
+diff --git a/dist/listener.js b/dist/listener.js
+index 67cc28e76828969eeaea7a76b8eb4d4af348e8de..54737816b5d90e11856c45f485a2cb3a3e48b243 100644
+--- a/dist/listener.js
++++ b/dist/listener.js
+@@ -184,7 +184,7 @@ var requestPrototype = {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(requestPrototype, k, {
+     value: function() {
+       return this[getRequestCache]()[k]();
+@@ -303,7 +303,7 @@ var Response2 = class _Response {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(Response2.prototype, k, {
+     value: function() {
+       return this[getResponseCache]()[k]();
+diff --git a/dist/listener.mjs b/dist/listener.mjs
+index df56e72f297073525668d256eafe6cb48dc362c5..f781a48e562512d6658d90cb44295ec857874dcf 100644
+--- a/dist/listener.mjs
++++ b/dist/listener.mjs
+@@ -150,7 +150,7 @@ var requestPrototype = {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(requestPrototype, k, {
+     value: function() {
+       return this[getRequestCache]()[k]();
+@@ -269,7 +269,7 @@ var Response2 = class _Response {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(Response2.prototype, k, {
+     value: function() {
+       return this[getResponseCache]()[k]();
+diff --git a/dist/request.js b/dist/request.js
+index f713fd0c66702e0498e2f36be2872b6c34ae580e..0f27ae4d9a118718845e8d82d67b3c6c4d955f62 100644
+--- a/dist/request.js
++++ b/dist/request.js
+@@ -178,7 +178,7 @@ var requestPrototype = {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(requestPrototype, k, {
+     value: function() {
+       return this[getRequestCache]()[k]();
+diff --git a/dist/request.mjs b/dist/request.mjs
+index 06f7602f9cf5db5d6ac7ac3b0c775957103477c5..8bd5c7880abd688361efce202fbdbc852f177fe0 100644
+--- a/dist/request.mjs
++++ b/dist/request.mjs
+@@ -147,7 +147,7 @@ var requestPrototype = {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(requestPrototype, k, {
+     value: function() {
+       return this[getRequestCache]()[k]();
+diff --git a/dist/response.js b/dist/response.js
+index 7661dda49b4202855615c0afb7cd05cfaadf2aff..ae5b936bbdfbb359f2cc31f62c2776d75c314626 100644
+--- a/dist/response.js
++++ b/dist/response.js
+@@ -84,7 +84,7 @@ var Response = class _Response {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(Response.prototype, k, {
+     value: function() {
+       return this[getResponseCache]()[k]();
+diff --git a/dist/response.mjs b/dist/response.mjs
+index 2855e1c9e0771fb5f42f7392efa396746ec274bb..0b455b0a24127ec09552c17659d9e353774e7d60 100644
+--- a/dist/response.mjs
++++ b/dist/response.mjs
+@@ -58,7 +58,7 @@ var Response = class _Response {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(Response.prototype, k, {
+     value: function() {
+       return this[getResponseCache]()[k]();
+diff --git a/dist/server.js b/dist/server.js
+index 565ca1dbb3134de4f8209906e80b11a435e77d40..ded85c254838a447ca37f0f1dbd327c9df0f9d04 100644
+--- a/dist/server.js
++++ b/dist/server.js
+@@ -188,7 +188,7 @@ var requestPrototype = {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(requestPrototype, k, {
+     value: function() {
+       return this[getRequestCache]()[k]();
+@@ -307,7 +307,7 @@ var Response2 = class _Response {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(Response2.prototype, k, {
+     value: function() {
+       return this[getResponseCache]()[k]();
+diff --git a/dist/server.mjs b/dist/server.mjs
+index 74ba4e211ff15354d6ed51ea2dd175f72975b5e2..823ab3b304856ad232c340876eea18a525c74eb4 100644
+--- a/dist/server.mjs
++++ b/dist/server.mjs
+@@ -153,7 +153,7 @@ var requestPrototype = {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(requestPrototype, k, {
+     value: function() {
+       return this[getRequestCache]()[k]();
+@@ -272,7 +272,7 @@ var Response2 = class _Response {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(Response2.prototype, k, {
+     value: function() {
+       return this[getResponseCache]()[k]();
+diff --git a/dist/vercel.js b/dist/vercel.js
+index 1992c7e4ee109703952616d417831fd142b98f72..853c14e0cdb1ccae7a45c58c6abb5ad2f0f01bd2 100644
+--- a/dist/vercel.js
++++ b/dist/vercel.js
+@@ -186,7 +186,7 @@ var requestPrototype = {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(requestPrototype, k, {
+     value: function() {
+       return this[getRequestCache]()[k]();
+@@ -305,7 +305,7 @@ var Response2 = class _Response {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(Response2.prototype, k, {
+     value: function() {
+       return this[getResponseCache]()[k]();
+diff --git a/dist/vercel.mjs b/dist/vercel.mjs
+index fcf88f20c01761111526882336929d11de6a8d7b..cf41278b870a8b3fa3f03000e26cff8f2614ec4f 100644
+--- a/dist/vercel.mjs
++++ b/dist/vercel.mjs
+@@ -150,7 +150,7 @@ var requestPrototype = {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(requestPrototype, k, {
+     value: function() {
+       return this[getRequestCache]()[k]();
+@@ -269,7 +269,7 @@ var Response2 = class _Response {
+     }
+   });
+ });
+-["arrayBuffer", "blob", "clone", "formData", "json", "text"].forEach((k) => {
++["arrayBuffer", "blob", "bytes", "clone", "formData", "json", "text"].forEach((k) => {
+   Object.defineProperty(Response2.prototype, k, {
+     value: function() {
+       return this[getResponseCache]()[k]();

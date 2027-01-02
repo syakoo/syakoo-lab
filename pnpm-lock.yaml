@@ -189,6 +189,9 @@ overrides:
   jest-environment-node: 30.5.2
   '@jest/types': 30.5.1
 
+patchedDependencies:
+  '@hono/node-server@1.19.19': 5e5aaa392115181013a0fbe1211bd4f61d129df5b3bf7d32716dfc8d12ae4894
+
 importers:
 
   .:
@@ -6391,7 +6394,7 @@ snapshots:
     dependencies:
       '@hapi/hoek': 11.0.7
 
-  '@hono/node-server@1.19.19(hono@4.13.23)':
+  '@hono/node-server@1.19.19(patch_hash=5e5aaa392115181013a0fbe1211bd4f61d129df5b3bf7d32716dfc8d12ae4894)(hono@4.13.23)':
     dependencies:
       hono: 4.13.23
 
@@ -11611,7 +11614,7 @@ snapshots:
 
   waku@0.27.5(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.2.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.112.0(@swc/core@1.16.22)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@24.19.5))))(react@19.3.1)(supports-color@11.0.0)(terser@5.51.4)(tsx@4.23.16):
     dependencies:
-      '@hono/node-server': 1.19.19(hono@4.13.23)
+      '@hono/node-server': 1.19.19(patch_hash=5e5aaa392115181013a0fbe1211bd4f61d129df5b3bf7d32716dfc8d12ae4894)(hono@4.13.23)
       '@vitejs/plugin-react': 5.2.0(supports-color@11.0.0)(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.16))
       '@vitejs/plugin-rsc': 0.5.41(react-dom@19.3.1(react@19.3.1))(react-server-dom-webpack@19.2.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(webpack@5.112.0(@swc/core@1.16.22)(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.6(@types/node@24.19.5))))(react@19.3.1)(vite@7.3.8(@types/node@24.19.5)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.16))
       dotenv: 17.4.2

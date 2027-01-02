@@ -18,3 +18,9 @@ overrides:
   jest-runner: 30.5.2
   jest-environment-node: 30.5.2
   "@jest/types": 30.5.1
+
+# @hono/node-server 1.x replaces the global Response with a wrapper that lacks `bytes()`,
+# which Shiki calls to load its wasm, so article pages return 500 in `waku dev`.
+# Remove once waku depends on @hono/node-server 2.x, which supports it.
+patchedDependencies:
+  "@hono/node-server@1.19.19": patches/@hono__node-server@1.19.19.patch

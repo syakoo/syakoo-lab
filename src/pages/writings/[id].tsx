@@ -19,10 +19,10 @@ export const getConfig = async () => {
 };
 
 type Props = {
-  id: string;
+  params: { id: string };
 };
 
-const WritingsContentPage = async ({ id }: Props) => {
+const WritingsContentPage = async ({ params: { id } }: Props) => {
   const writingContent = (await readWritingContents()).find(
     ({ frontMatter }) => frontMatter.id === id,
   );

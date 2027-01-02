@@ -7,6 +7,8 @@ export default function Root({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ja">
       <head>
+        <meta charSet="utf-8" />
+        <meta content="width=device-width, initial-scale=1" name="viewport" />
         <link href="/icon.svg" rel="icon" type="image/svg+xml" />
         <link href={siteConfig.logo.url} rel="apple-touch-icon" />
         <link

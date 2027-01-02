@@ -21,10 +21,7 @@ const config: StorybookConfig = {
     const wakuStub = resolve(import.meta.dirname, "waku-stub.tsx");
     const merged = mergeConfig(viteConfig, {
       resolve: {
-        alias: [
-          { find: /^waku$/, replacement: wakuStub },
-          { find: /^waku\/router\/server$/, replacement: wakuStub },
-        ],
+        alias: [{ find: /^waku$/, replacement: wakuStub }],
       },
     });
     merged.envPrefix = ["VITE_", "WAKU_PUBLIC_"];

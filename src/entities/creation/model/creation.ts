@@ -67,6 +67,4 @@ export type CreationGameSummary = Omit<CreationGame, "content">;
  * ```
  */
 export type CreationSummary =
-  | CreationIllustSummary
-  | CreationWebappSummary
-  | CreationGameSummary;
+  CreationIllustSummary | CreationWebappSummary | CreationGameSummary;

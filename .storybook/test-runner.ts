@@ -29,8 +29,14 @@ const VRT_ADVISORY = process.env.CI === "true";
 const STORY_RENDER_TIMEOUT_MS = 10_000;
 const STORY_SETTLE_QUIET_MS = 300;
 const SUBRESOURCE_TIMEOUT_MS = 5_000;
+/**
+ * "Today" for every story, so output derived from the current date (footer
+ * year, article age) does not drift from the baselines as time passes.
+ */
+const STORY_NOW = new Date("2027-01-02T00:00:00Z");
 
 const pagesWithDeterministicRandomSeed = new WeakSet<object>();
+const pagesWithFixedClock = new WeakSet<object>();
 const pagesWithFaviconMock = new WeakSet<object>();
 const DUMMY_FAVICON_PATH = `${process.cwd()}/public/img/dummy/dummy-50x50.png`;
 
@@ -94,6 +100,12 @@ const config: TestRunnerConfig = {
         Object.assign(globalThis, { [key]: seed });
       }, payload);
       pagesWithDeterministicRandomSeed.add(page);
+    }
+
+    // Freezes `Date` only; timers keep running, so settle waits still work.
+    if (!pagesWithFixedClock.has(page)) {
+      await page.clock.setFixedTime(STORY_NOW);
+      pagesWithFixedClock.add(page);
     }
 
     // Serve a local dummy for Google S2 so LinkCard stories stay network-free
